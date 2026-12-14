@@ -72,3 +72,18 @@ ROLES = {
     "Hiring manager": "manager",
     "Admin": "admin",
 }
+
+# PIN sign-in (used only when DEMO_MODE is "false"). PINs are stored as
+# PBKDF2-SHA256 hashes in Streamlit secrets, never in the code or repository.
+PIN_HASH_ITERATIONS = 200_000
+PIN_MAX_ATTEMPTS = 5      # failed attempts before a user name is locked
+PIN_LOCK_MINUTES = 15     # how long the lock lasts
+
+# Corrections & appeals: why a value was changed. "Other" requires a note.
+CORRECTION_REASONS = [
+    "Typo or entry error",
+    "Applicant asked for a correction (appeal)",
+    "Information changed after the application",
+    "Mapped to the wrong field",
+    "Other",
+]

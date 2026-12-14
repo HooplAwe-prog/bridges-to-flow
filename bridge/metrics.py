@@ -11,6 +11,7 @@ from .config import (INCOMPLETE_NOTICE_DAYS, MAPPING_CONFIDENCE_THRESHOLD, MIN_G
                      STAGE_SLA_DAYS, STAGES, STOP_RULE_THRESHOLD)
 from . import mapping
 from .holdout import HOLDOUT
+from .holdout_v2 import HOLDOUT_V2
 
 
 def _days_since(iso: str, now: datetime) -> int:
@@ -122,6 +123,8 @@ def validity_check() -> dict:
     return {
         "in_sample": ins,
         "held_out": hold,
+        # Second held-out set, written by a peer. Empty until it arrives.
+        "held_out_v2": run(HOLDOUT_V2) if HOLDOUT_V2 else None,
         "stop_rule_triggered": hold["accuracy"] < STOP_RULE_THRESHOLD,
         "threshold": STOP_RULE_THRESHOLD,
     }
@@ -137,3 +140,32 @@ def kpis(df: pd.DataFrame) -> dict:
         "transferred": int(len(transferred)),
         "median_days_in_stage": float(median(act["days_in_stage"])) if len(act) else 0.0,
     }
+
+
+def week_label(when: datetime) -> str:
+    """ISO week, e.g. '2026-W50'."""
+    y, w, _ = when.isocalendar()
+    return f"{y}-W{w:02d}"
+
+
+def consecutive_flags(history: list[dict], weeks: int = 2) -> pd.DataFrame:
+    """Groups whose impact ratio was below the threshold in each of the last `weeks` recorded weeks.
+
+    This is the measurable fairness stop rule: one low week can be chance at
+    about 25 records per group, so the rule fires only on two checks in a row.
+    Groups under MIN_GROUP_SIZE are never judged.
+    """
+    h = pd.DataFrame(history)
+    cols = ["group_by", "group_name", "weeks", "ratios", "fires"]
+    if h.empty:
+        return pd.DataFrame(columns=cols)
+    recent = sorted(h["week"].unique())[-weeks:]
+    out = []
+    for (by, name), g in h[h["week"].isin(recent)].groupby(["group_by", "group_name"]):
+        g = g.sort_values("week")
+        eligible = g[(g["records"] >= MIN_GROUP_SIZE) & g["impact_ratio"].notna()]
+        low = eligible["impact_ratio"] < STOP_RULE_THRESHOLD
+        fires = len(recent) == weeks and len(eligible) == weeks and bool(low.all())
+        out.append({"group_by": by, "group_name": name, "weeks": ", ".join(g["week"]),
+                    "ratios": ", ".join(f"{x:.2f}" for x in g["impact_ratio"].dropna()), "fires": fires})
+    return pd.DataFrame(out, columns=cols)
