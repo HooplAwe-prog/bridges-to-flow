@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Component | `bridge/mapping.py` → `suggest()` |
-| Version | 0.3.0 (Prototype v1) |
+| Version | 0.3.0 (Prototype v1); unchanged in app v1.0.0 so the second held-out test stays fair |
 | Type | Rule-based similarity matcher (no trained model, no external AI service) |
 | Output | Suggested HRIS field + confidence score 0–1 for each ATS field name |
 | Generates content? | No. It suggests labels; it never creates or fills in values. |
@@ -34,6 +34,10 @@ Filling in missing applicant data.
 because the synonym list was written for those schemas. Held-out accuracy (67%) is **below the
 0.80 stop rule**, so the prototype must keep every mapping under human review. The key safety
 result is that none of the four held-out mistakes was confident enough to skip review.
+
+## Second held-out set (v1.0)
+`bridge/holdout_v2.py` is an empty slot for about 12 names a peer writes and labels without
+seeing the synonym list. Until it is filled, the 0.67 result stands and every mapping stays under review.
 
 ## Limitations
 - 12 held-out names, labeled by one person (the developer). No second rater yet.
