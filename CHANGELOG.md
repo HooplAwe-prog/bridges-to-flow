@@ -57,5 +57,27 @@ since prototype v1", so log every change from usability tests, peer reviews, and
   be confirmed on the live Space.
 - Effect on privacy: each visitor's data stays in their own browser tab; nothing is sent to a server.
 
-## [Unreleased] - changes from usability testing and peer review
-<!-- Add one bullet per change: what, evidence (e.g. "3 of 5 testers..."), effect. -->
+## [1.0.0] - 2026-12-13 - Final prototype (Milestone 4)
+Rebuilt from 0.3.3. Each change is tied to Milestone 3 evidence. The field matcher
+(`bridge/mapping.py`) is **unchanged on purpose**, so a second held-out evaluation stays fair.
+
+| Change | Evidence | Effect |
+|---|---|---|
+| **Status beside the ID** on the pipeline board; separate **Stalled only** and **Incomplete only** filters (replace "Only flagged records"). A record that is both now shows both flags. | Usability T1: 2 of 5 testers scrolled to find status | Status is the second column; one click lists stuck records |
+| **Corrections & appeals.** Recruiters correct a value with a required reason (Other needs a note); applicant-requested corrections are marked as appeals; hiring managers can **Report a data problem** from the dashboard (about an area, never a person). Admin **Corrections & appeals queue**: confirm or revert each correction, resolve each report; a note is required. | Peer review A ("not ready, needs edits"); action plan #3 | A path to challenge and fix errors, with every step logged |
+| **Completion reminders** on Notices, with a **mobile hint** showing the channel's missing-field rate (simulated: no message leaves the app). | Mobile missing-field rate .22 vs .05–.13; action plan #2 | Targets the cause of the mobile gap |
+| **Per-user PIN sign-in** when `DEMO_MODE = "false"`: user name + PIN checked against PBKDF2-SHA256 hashes in Streamlit secrets; **5 wrong tries lock the user name for 15 minutes**; same error for a wrong name or PIN. Demo mode stays the default for grading. Replaces shared role passcodes. | Peer review B ("ready, with company-specific logins"); action plan #4 | Individual accountability without storing PINs |
+| **Weekly check history.** Admin records each week's fairness check; the fairness stop rule fires only on **two weekly checks in a row** under 0.80. The demo seeds a previous week from the same synthetic data measured as of 7 days earlier. | Milestone 3 stop-rule design | One noisy week is shown as "watch", not a stop |
+| **Second held-out set slot** (`bridge/holdout_v2.py`, empty until a peer writes it); shown on Fairness & validity. | Action plan #1 | Ready to re-test without tuning |
+| Added `.gitignore` (secrets, local database) and `.streamlit/secrets.toml.example` (placeholders only). | README promised both; neither was in the repository | Secrets can't be committed by accident |
+| `docs/DEMO_SCRIPT.md`: the 5–7 minute video script and caption text. | Milestone 4 requirement | |
+
+**Tests:** 38 passing (19 in 0.3.3): corrections, appeals, revert, reports, deletion cascade, PIN hashing,
+lockout, the two-in-a-row rule, the holdout slot, and UI click-throughs of each new page and PIN sign-in.
+
+**Found during the rebuild:** with the 7-days-earlier comparison, the East branch ratio is .91 last week and
+.76 this week, so it is flagged **watch**, and the two-in-a-row stop rule does **not** fire. It fires if the
+next recorded week is also under 0.80.
+
+## [Unreleased]
+<!-- Add one bullet per change: what, evidence, effect. -->

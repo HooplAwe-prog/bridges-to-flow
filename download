@@ -1,0 +1,11 @@
+# Secrets: never commit
+.streamlit/secrets.toml
+.env
+
+# Local database (synthetic; recreated on first run)
+data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
